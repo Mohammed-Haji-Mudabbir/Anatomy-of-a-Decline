@@ -1,0 +1,945 @@
+# Complete SQL Flagship Project
+
+# Anatomy of a Decline
+
+
+
+Final selected project
+
+PostgreSQL
+
+
+
+A forensic analysis of Stack Overflow's Q&A ecosystem using PostgreSQL and SQL.
+
+This project investigates what happened to Stack Overflow's question-and-answer ecosystem, which programming technologies declined, whether experienced contributors are leaving, and whether answer quality and response times have changed.
+
+The entire analysis will be performed primarily using SQL, on your existing PC, with a smaller, carefully selected dataset.
+
+# 1. Project objective
+
+Imagine Stack Overflow hires you as a Data Analyst.
+
+The management team gives you this assignment:
+
+"Investigate what happened to our Q&A ecosystem, identify changes in user activity, understand which technologies are declining, and investigate whether contributors are leaving the platform."
+
+Your job is to investigate these questions using SQL and present evidence-based findings.
+
+### Main research questions
+
+1. Did Stack Overflow's weekly question volume change after November 30, 2022?
+2. Which programming technologies experienced the biggest decline?
+3. Are experienced answerers leaving the platform?
+4. Is expertise becoming concentrated among fewer contributors?
+5. Are users waiting longer to receive answers?
+6. Has the accepted-answer rate changed?
+7. How deeply are duplicate questions connected?
+8. Can large SQL queries be optimized and made faster?
+9. Are the final analytical results accurate and reproducible?
+
+# 2. Dataset and download sources
+
+You will use the historical Stack Overflow dataset covering January 2015 through April 2024, in Parquet format.
+
+Dataset source: ClickHouse public Stack Overflow dataset
+
+Main dataset files
+
+| Dataset   | Information                                                       |
+| --------- | ----------------------------------------------------------------- |
+| Posts     | Questions, answers, dates, scores, tags and other post attributes |
+| Users     | User IDs, reputation and account activity                         |
+| PostLinks | Relationships between posts, including duplicate relationships    |
+
+Dataset source and references:
+
+- [ClickHouse – Stack Overflow dataset documentation](https://clickhouse.com/docs/fr/get-started/sample-datasets/stackoverflow?utm_source=chatgpt.com)
+- [Stack Overflow Parquet dataset directory](https://datasets-documentation.s3.eu-west-3.amazonaws.com/stackoverflow/parquet/?utm_source=chatgpt.com)
+
+The files are hosted on this S3 domain:
+
+`datasets-documentation.s3.eu-west-3.amazonaws.com`
+
+Example Posts file:
+
+`stackoverflow/parquet/posts/2020.parquet`
+
+Other required files:
+
+- `users.parquet`
+- `postlinks.parquet`
+
+The Posts files are organized by year.
+
+### Dataset selection
+
+You will use only the columns necessary for your research.
+
+Include:
+
+- Posts
+- Users
+- PostLinks
+
+Exclude:
+
+- Post body text
+- Votes
+- Comments
+- PostHistory
+- Badges
+
+The excluded data is not required for the selected research questions.
+
+
+
+Important
+
+The dataset covers January 2015 through April 2024. Clearly disclose this limitation in your project.
+
+
+
+# 3. Technology stack
+
+| Technology         | Purpose                               |
+| ------------------ | ------------------------------------- |
+| PostgreSQL         | Main database and SQL analysis        |
+| DuckDB             | Extract selected columns from Parquet |
+| Visual Studio Code | Write SQL scripts                     |
+| Git                | Version control                       |
+| GitHub             | Publish the project                   |
+| PowerShell         | Run SQL scripts in sequence           |
+
+Download links
+
+- [PostgreSQL for Windows](https://www.postgresql.org/download/windows/?utm_source=chatgpt.com)
+- [DuckDB CLI](https://duckdb.org/docs/stable/clients/cli/overview?utm_source=chatgpt.com)
+- [Visual Studio Code](https://code.visualstudio.com/?utm_source=chatgpt.com)
+- [Git](https://git-scm.com/downloads?utm_source=chatgpt.com)
+- [GitHub](https://github.com/?utm_source=chatgpt.com)
+
+Python, dbt, Power BI and Docker are not part of the core project.
+
+# 4. Your computer specifications and project setup
+
+Your available computer:
+
+| Component        | Specification         |
+| ---------------- | --------------------- |
+| Processor        | Intel Core i5-3470S   |
+| CPU cores        | 4                     |
+| RAM              | 8 GB DDR3             |
+| RAM speed        | 1600 MHz              |
+| Storage          | 256 GB NVMe SSD       |
+| Free storage     | Approximately 122 GB  |
+| GPU              | Intel HD Graphics     |
+| Operating system | Windows 10 Pro 64-bit |
+
+### Recommended approach
+
+- Run PostgreSQL natively on Windows.
+- Keep the project and database on your D: drive.
+- Avoid Docker and WSL2.
+- Use DuckDB only for extracting selected Parquet columns.
+- Load selected data into PostgreSQL.
+- Create indexes after bulk loading.
+- Work with approximately 5% of the data during development.
+- Run full selected-dataset queries for final results.
+
+The estimated database footprint is approximately 15–25 GB, including indexes. This must be measured rather than assumed.
+
+### Starting PostgreSQL configuration
+
+```
+shared_buffers = 512MB
+effective_cache_size = 4GB
+work_mem = 32MB
+maintenance_work_mem = 1GB
+max_parallel_workers_per_gather = 2
+random_page_cost = 1.1
+checkpoint_timeout = 15min
+max_wal_size = 8GB
+```
+
+These are starting values to test and adjust, not guaranteed optimal settings.
+
+# 5. Complete project modules
+
+The project has eight main modules, beginning with data auditing and ending with SQL testing.
+
+## M0 – Data Quality and Audit
+
+Objective: Determine whether the dataset is trustworthy.
+
+Questions to investigate:
+
+1. Are there missing or invalid IDs?
+2. Are there orphaned answers?
+3. Are accepted answers missing or invalid?
+4. Are there duplicate records?
+5. Are deleted-user relationships handled correctly?
+6. Do the records reconcile with expected totals?
+
+SQL techniques:
+
+- NULL handling.
+- `NULLIF`.
+- Primary and foreign key validation.
+- Duplicate detection.
+- Orphan-key checks.
+- Reconciliation queries.
+- Data-quality assertions.
+
+Expected output: A data-quality report explaining the problems identified and how the data was cleaned.
+
+## M1 – Time Series Analysis
+
+[Did AI Kill Stack Overflow?— I Hope It Survives | by Elye - A Dev By Grace | Tech AI Chat | Medium](https://images.openai.com/static-rsc-4/ejdwKfNaB7vEcg1ZJcQWSjDazpAR-EZNwQWfo7DGqPFlE1_zuUoPTbVm2guMcSXrrOHClRIM_FfeNrvPl3oNCtlB_Fz96S7Lt8QbB8XFHxuCUFRUp11PEdxGRMv52m9IZml0MpNvJ2A6tfzDYLx_PclMlwhoL5IC_0rJglHTCKc?purpose=inline)
+
+[medium.com](https://medium.com/tech-ai-chat/did-ai-kill-stack-overflow-i-hope-it-survives-798f66d9a6da?utm_source=chatgpt.com)
+
+Objective: Investigate whether Stack Overflow's weekly question volume changed after November 30, 2022.
+
+Questions to investigate:
+
+1. How many questions were created every week?
+2. What was the historical trend before November 30, 2022?
+3. Did question volume change after that date?
+4. Was the decline already happening before ChatGPT?
+5. How does the actual post-period activity compare with the expected historical trend?
+6. What is the estimated difference between actual and counterfactual question volume?
+
+SQL techniques:
+
+- `GENERATE_SERIES`
+- Window functions.
+- Centered 52-week moving averages.
+- Seasonal indices by week of year.
+- `REGR_SLOPE`
+- `REGR_INTERCEPT`
+- `REGR_R2`
+- Counterfactual gap analysis.
+
+Expected output: A weekly question-volume analysis, historical trend and comparison with the pre-period counterfactual.
+
+## M2 – Technology and Tag Analysis
+
+[Expert Opinion on Evaluating React Developers](https://images.openai.com/static-rsc-4/28JC4XZfNSvsiXLhPU1S-bRSNMBP2TWqHAQFUJBYI635AiMbYRoQ-yMZBYXCFWkcilqJKojAquTeK50x1M1mOM_ozWTTs-xwGi0BHYzqGSVSkBfVUy8jAe_Ic76Wpru2RqDDlALo0OYiX6tQLryEznaF0uAsY94C7YY7sL4iN4M?purpose=inline)
+
+[angularminds.com](https://www.angularminds.com/blog/hire-react-developers-with-expert-advice?utm_source=chatgpt.com)
+
+Objective: Identify which programming technologies experienced the biggest decline.
+
+Questions to investigate:
+
+1. Which programming tags have the highest question volume?
+2. Which technologies are growing?
+3. Which technologies are declining?
+4. Which tags experienced the biggest changes after November 30, 2022?
+5. Did different technology groups experience different trends?
+6. How do the results change under different tag-group definitions?
+
+SQL techniques:
+
+- `STRING_TO_ARRAY`
+- `UNNEST`
+- Joins.
+- GIN indexes.
+- Difference-in-Differences.
+- Sensitivity analysis.
+
+Expected output: A technology-wise trend report showing growing and declining programming categories.
+
+## M3 – Answerer and Contributor Analysis
+
+[A Thriving year in the CNCF Sandbox and Its Transformative Impacts](https://images.openai.com/static-rsc-4/MBu_E68_i4iZV6U-gZY_uyExV941jho0RBDoVLzUTPtNtptlnlAF6BnmhUK8dnt3O4sD5Jy0Da93z8NYeVb5cZsAy_ZICmch7Rr7ETb4sdKHqqUldyBEV1WkuNgizz6j4fIFN7PHELv5xwQ3Ji0fCUZgmUjorGol0E0W8_PrwpM?purpose=inline)
+
+[microcks.io](https://microcks.io/blog/microcks-a-thriving-year-in-the-cncf-sandbox/?utm_source=chatgpt.com)
+
+Objective: Investigate whether experienced contributors are leaving and whether answer contributions are becoming concentrated.
+
+Questions to investigate:
+
+1. How many unique users answer questions each year?
+2. How many answerers continue contributing over time?
+3. How many new answerers join?
+4. How many answerers stop contributing?
+5. Is expertise concentrated among a small group?
+6. What percentage of answers comes from the top contributors?
+7. How does contributor activity change over time?
+8. What does users' `LastAccessDate` indicate about their activity?
+
+SQL techniques:
+
+- Cohort analysis.
+- Window functions.
+- Cumulative-share analysis.
+- Pareto analysis.
+- User lifecycle analysis.
+
+Expected output: An answerer-retention and contribution-concentration report.
+
+## M4 – Answer Quality and Latency
+
+Objective: Investigate changes in answer speed and accepted-answer rates.
+
+Questions to investigate:
+
+1. How long does it take to receive the first answer?
+2. How long does it take to receive an accepted answer?
+3. What is the median response time?
+4. What are the 75th and 90th percentile response times?
+5. Has the first-answer time increased?
+6. Has the accepted-answer rate changed?
+7. Which technology tags have the longest response times?
+
+SQL techniques:
+
+- `LATERAL` joins.
+- `PERCENTILE_CONT`.
+- `FILTER`.
+- `LAG`.
+- Window frames.
+- Covering indexes.
+
+Expected output: An answer-speed and accepted-answer analysis.
+
+## M5 – Duplicate Question Graph Analysis
+
+[Global and Local Network Effects. Each and every product carries a… | by Hiro Maeda | Medium](https://images.openai.com/static-rsc-4/LPuJ2u4-FZf68ADuRHI0ibglW-jdPs34kIXCW-aEoYwUVTNRcmtIOBVZ6TDPy0o394yQ2DbSyPYUI8UVhbTHEH3C2vlqvbqNjblXqXmdkveOFaL1h6-A6r3Bjxo_ZzgzrPRYqNtGCqigzBbhf5_08uteri0nQdM9mwUYTNmAxHo?purpose=inline)
+
+[medium.com](https://medium.com/%40djtokyo/global-and-local-network-effects-cdf8e8983fba?utm_source=chatgpt.com)
+
+Objective: Understand duplicate-question relationships.
+
+Questions to investigate:
+
+1. How many duplicate relationships exist?
+2. Which questions are marked as duplicates?
+3. How deep do duplicate chains run?
+4. Which original questions are linked to the most duplicates?
+5. Are duplicate relationships concentrated around particular topics?
+6. Are there circular relationships that need to be handled?
+
+SQL techniques:
+
+- Recursive CTEs.
+- PostgreSQL `CYCLE`.
+- Graph traversal.
+- Depth limits.
+- Self-referencing relationships.
+
+Expected output: A duplicate-question relationship analysis showing chains, depth and concentration.
+
+## M6 – SQL Performance Optimization
+
+Objective: Make SQL queries faster and prove the improvements.
+
+Questions to investigate:
+
+1. How long does a query take before optimization?
+2. Which operations consume the most execution time?
+3. How does indexing change query performance?
+4. How do BRIN and B-tree indexes compare?
+5. Does partitioning Posts by year improve performance?
+6. How do partial indexes affect execution?
+7. Can materialized views reduce repeated computation?
+8. How do PostgreSQL configuration changes affect execution?
+
+SQL techniques:
+
+- `EXPLAIN ANALYZE`
+- `EXPLAIN (ANALYZE, BUFFERS)`
+- BRIN indexes.
+- B-tree indexes.
+- Partial indexes.
+- Covering indexes.
+- Partitioning.
+- Materialized views.
+
+Expected output: A performance report containing before-and-after execution plans and measured timings.
+
+## M7 – SQL Testing and Validation
+
+Objective: Prove that the final analytical results are accurate.
+
+Questions to investigate:
+
+1. Do analytical mart totals reconcile with source data?
+2. Are there accidental duplicate records?
+3. Are joins multiplying rows?
+4. Are all expected relationships valid?
+5. Do the analytical results match independently published reference figures?
+
+SQL techniques:
+
+- SQL assertions.
+- Reconciliation queries.
+- Duplicate checks.
+- Relationship validation.
+- Data-quality tests.
+
+Important correctness benchmark:
+
+ClickHouse documentation publishes approximate top-tag counts for this dataset:
+
+| Programming tag | Published count |
+| --------------- | --------------- |
+| JavaScript      | 2.53 million    |
+| Python          | 2.19 million    |
+| Java            | 1.92 million    |
+
+Your PostgreSQL results should reproduce these figures using equivalent counting definitions and the same snapshot. Differences must be investigated rather than hidden.
+
+# 6. Important analytical limitations
+
+These limitations must be clearly documented in the README.
+
+| Limitation           | What it means                                                                 |
+| -------------------- | ----------------------------------------------------------------------------- |
+| Pre-existing decline | Activity may have declined before ChatGPT launched.                           |
+| AI exposure          | Technology exposure classifications are assumptions, not direct measurements. |
+| Dataset period       | Dataset period | Data covers January 2015 through April 2024.                 |                                                    
+| Deleted posts        | Deleted posts are absent from dumps, creating survivorship bias.              |
+| Causation            | The analysis cannot automatically prove that ChatGPT caused the decline.      |
+
+Your conclusions must distinguish between observed patterns, associations and causal evidence.
+
+# 7. GitHub repository structure
+
+Use the following structure:
+
+```
+Anatomy-of-a-Decline/
+│
+├── sql/
+│   ├── 00_setup/
+│   ├── 01_staging/
+│   ├── 02_core/
+│   ├── 03_marts/
+│   ├── 04_analysis/
+│   ├── 05_performance/
+│   └── 06_tests/
+│
+├── scripts/
+│   ├── extract_parquet.sql
+│   └── run_all.ps1
+│
+├── docs/
+│   ├── erd.png
+│   ├── methodology.md
+│   ├── performance.md
+│   └── memo.pdf
+│
+└── README.md
+```
+
+Every SQL file should start with a comment explaining:
+
+- The business question.
+- The SQL technique used.
+- The potential mistake or analytical trap avoided.
+
+### README structure
+
+1. Project overview and business problem.
+2. Three to five headline findings with actual numbers.
+3. Charts.
+4. Database architecture and ER diagram.
+5. Methodology.
+6. Dataset source and attribution.
+7. Reproduction instructions.
+8. Project limitations.
+9. SQL technique index.
+
+Do not upload the original dataset to GitHub.
+
+# 8. Final deliverables
+
+At the end, you should have:
+
+| Deliverable          | Purpose                              |
+| -------------------- | ------------------------------------ |
+| PostgreSQL database  | Complete analytical database         |
+| SQL scripts          | All eight modules                    |
+| ER diagram           | Database relationships               |
+| Methodology document | Research methods and assumptions     |
+| Performance report   | Query optimization evidence          |
+| SQL test scripts     | Validation and accuracy              |
+| Charts               | Visual representation of findings    |
+| One-page PDF memo    | Recommendations for the product team |
+| GitHub README        | Complete project explanation         |
+| LinkedIn post        | Showcase your strongest finding      |
+
+### Resume description
+
+Use this format after completing and measuring the project:
+
+> Built a PostgreSQL analytics warehouse over [X] million Stack Overflow posts on an 8 GB machine; modeled a pre/post time-series break in pure SQL with seasonal adjustment; reduced [query] execution time from [X] seconds to [Y] seconds through partitioning and indexing.
+
+Only insert actual measured numbers.
+
+# 9. Six-week execution schedule
+
+| Week | Tasks                                          | Final output                                   |
+| ---- | ---------------------------------------------- | ---------------------------------------------- |
+| 1    | Install tools, extract data, import and audit  | Working database and audit                     |
+| 2    | Build core schema, calendar, partitions and M1 | Database architecture and time-series analysis |
+| 3    | Complete M2 and M3                             | Technology and contributor analysis            |
+| 4    | Complete M4 and M5                             | Answer quality and duplicate analysis          |
+| 5    | Complete M6 and M7                             | Performance and testing reports                |
+| 6    | ERD, README, memo, charts and LinkedIn         | Published portfolio project                    |
+
+# 10. Final project standard
+
+Your objective is to demonstrate that you can:
+
+- Design and manage a relational PostgreSQL database.
+- Write complex SQL queries independently.
+- Perform advanced time-series analysis using SQL.
+- Investigate relationships through recursive queries.
+- Analyse contributor behaviour and retention.
+- Use statistical SQL functions.
+- Optimize queries using execution plans.
+- Validate data and analytical results.
+- Explain limitations without making unsupported claims.
+
+The final project is: Anatomy of a Decline — a forensic analysis of Stack Overflow's Q&A ecosystem using PostgreSQL.
+
+The project is designed for your existing computer, uses a selected historical dataset rather than the full 110 GB database, and is estimated to take six weeks part-time.
+
+
+
+# ANATOMY OF A DECLINE — STACK OVERFLOW
+## Updated Project Progress & Continuation Checkpoint
+
+**Project:** SQL-based investigation of Stack Overflow's decline  
+**Primary database:** PostgreSQL 17.10  
+**Extraction engine:** DuckDB 1.5.6  
+**Current phase:** Full-dataset migration into PostgreSQL  
+**Last updated:** 3 November 2026
+
+---
+
+# 1. Original Project Objective
+
+Investigate the decline of Stack Overflow through SQL-based analysis of:
+
+- Platform activity and engagement
+- Question and answer performance
+- Answer quality and response time
+- User and contributor behaviour
+- Data quality and referential integrity
+- Technology and tag trends
+- Duplicate questions and relationships
+- SQL query performance and validation
+
+The final objective is to turn the investigation into a rigorous, reproducible SQL analytics portfolio project.
+
+# 2. Original Project Requirements
+
+The original project document specifies:
+
+| Component | Required approach |
+|---|---|
+| Primary database | PostgreSQL |
+| Data extraction | DuckDB |
+| SQL analysis | PostgreSQL |
+| Development dataset | Approximately 5% |
+| Final analysis | Full selected dataset |
+| Environment | Windows, native PostgreSQL |
+| Code editor | VS Code |
+| Version control | Git and GitHub |
+
+No Python, Power BI, dbt or Docker is required as part of the core project.
+
+The project must preserve the original recovered SQL queries and historical results. Any reconstructed queries or new findings must be identified separately.
+
+# 3. Original Analytical Investigation
+
+The original DuckDB investigation was documented through 127 analytical steps.
+
+It covered:
+
+1. Project setup and environment configuration.
+2. Data acquisition and preparation.
+3. Data quality and structural investigation.
+4. Question quality and answer performance.
+5. Platform activity and engagement decline.
+6. Technology trends and tag analysis.
+7. SQL recovery and project documentation preparation.
+
+The investigation identified several important patterns, including:
+
+- Declining question volumes.
+- Declining answers per question.
+- Increasing unanswered question rates.
+- Changes in answer scores and response times.
+- Python overtaking JavaScript in question share in 2019.
+- Changes in React and TypeScript trends.
+- Closure patterns and data-quality limitations.
+
+These findings originated from the earlier DuckDB investigation. They must be reproduced or independently validated in PostgreSQL before being presented as final PostgreSQL results.
+
+# 4. SQL Recovery and Historical Results
+
+The original DuckDB command history was recovered and organized.
+
+Completed work:
+
+- Backed up DuckDB command history.
+- Recovered 125 SQL statements.
+- Generated 125 individual SQL files.
+- Created a query inventory.
+- Classified analytical, diagnostic and export statements.
+- Identified incorrect, duplicate and intermediate queries.
+- Repaired Query 105 separately.
+- Exported 108 approved analytical query results.
+- Verified that the approved result files existed and were non-empty.
+
+Important distinction:
+
+**127 analytical investigation steps are not the same as 125 recovered SQL statements.** The recovered archive does not prove that every original investigation step has a corresponding recovered query.
+
+Existing recovered queries and historical CSV results must be preserved.
+
+# 5. PostgreSQL Development Pipeline — Completed
+
+The project has now established a separate PostgreSQL development pipeline using approximately 5% of the selected data.
+
+## 5.1 Database setup
+
+Database: `anatomy_of_a_decline`
+
+Existing schemas:
+
+- `staging`
+- `core`
+- `analytics`
+
+Additional full-data schemas:
+
+- `full_staging`
+- `full_core`
+
+PostgreSQL 17.10 is the primary analytical database.
+
+## 5.2 Development dataset extraction
+
+Created:
+
+`data\processed\pg_import\extract_dev_5pct.sql`
+
+Extracted selected columns from:
+
+- Posts
+- Users
+- PostLinks
+
+The extraction excluded unnecessary fields such as post Body text.
+
+Generated development CSV files:
+
+- `posts_dev_5pct.csv`
+- `users_dev_5pct.csv`
+- `postlinks_dev_5pct.csv`
+
+## 5.3 Development data import
+
+Successfully imported:
+
+| Table | Rows |
+|---|---:|
+| staging.posts | 1,876,170 |
+| staging.users | 893,997 |
+| staging.postlinks | 328,525 |
+
+## 5.4 Core table construction
+
+Created:
+
+- `core.posts`
+- `core.users`
+- `core.postlinks`
+
+Converted the relevant numeric fields and established primary keys.
+
+Created indexes on:
+
+- Post creation date
+- Post type
+- Post owner
+- Parent post ID
+- Accepted answer ID
+- PostLinks post ID
+- PostLinks related post ID
+- User creation date
+
+Executed ANALYZE on the development tables.
+
+Verified that staging and core row counts matched.
+
+# 6. PostgreSQL Analytical Modules M0–M7 — Development Version
+
+All eight modules were created and executed against the 5% development dataset.
+
+| Module | Analysis | Development status |
+|---|---|---|
+| M0 | Data Quality and Audit | Completed |
+| M1 | Time Series Analysis | Completed |
+| M2 | Technology and Tag Analysis | Completed |
+| M3 | Contributor Analysis | Completed, one calculation needs correction |
+| M4 | Answer Quality and Latency | Completed, latency limitations identified |
+| M5 | Duplicate Question Analysis | Completed |
+| M6 | SQL Performance Optimization | Initial benchmarks completed |
+| M7 | SQL Testing and Validation | Completed |
+
+## 6.1 Important development findings
+
+The 5% PostgreSQL sample showed:
+
+- Questions declined from 109,478 in 2015 to 47,815 in 2023.
+- Answers per question declined from 1.432 in 2015 to 1.101 in 2023.
+- Unanswered question share increased from 12.97% to 36.50%.
+- Python overtook JavaScript in question share in 2019.
+- Average answer scores declined over the observed period.
+- Active contributor counts declined after 2020.
+
+These are provisional sample findings, not final full-dataset results.
+
+2024 is incomplete through April 1 and must not be compared directly with complete calendar years.
+
+## 6.2 Corrections and limitations identified
+
+The following issues must be addressed before final reporting:
+
+1. M2 initially had an incorrect tag parsing approach. It was corrected to split the pipe-delimited tags properly.
+2. M3 contribution concentration calculation returned an incorrect 10% result and must be fixed.
+3. User ID 0 should not be presented as a named contributor.
+4. M4 average response latency is distorted by extreme outliers. Median latency should be the primary measure.
+5. The 5% sample misses many answer-parent and accepted-answer relationships. These are sampling limitations, not automatically source-data failures.
+6. M6 performance measurements are baseline measurements, not evidence of optimization improvements.
+
+# 7. Full Dataset Extraction — Completed
+
+Created:
+
+`data\processed\pg_import\extract_full.sql`
+
+The full extraction uses DuckDB to read the original Parquet files and export selected columns into CSV files.
+
+Generated files:
+
+| File | Size |
+|---|---:|
+| posts_full.csv | 5,230,334,229 bytes |
+| users_full.csv | 1,909,710,536 bytes |
+| postlinks_full.csv | 390,964,037 bytes |
+| Total | 7,531,008,802 bytes |
+
+The full extraction preserves the selected columns used in the development pipeline.
+
+# 8. Current Full-Dataset PostgreSQL Migration
+
+Full-data tables have been created in:
+
+- `full_staging`
+- `full_core`
+
+The existing 5% development tables in `staging` and `core` are being preserved.
+
+## 8.1 Full Posts import
+
+<status>Completed</status>
+
+Destination:
+
+`full_staging.posts`
+
+Imported:
+
+**37,541,972 rows**
+
+PostgreSQL returned:
+
+`COPY 37541972`
+
+## 8.2 Full Users import
+
+<status>Completed</status>
+
+Destination:
+
+`full_staging.users`
+
+Imported:
+
+**22,484,235 rows**
+
+PostgreSQL returned:
+
+`COPY 22484235`
+
+## 8.3 Full PostLinks import
+
+<status>In progress</status>
+
+Destination:
+
+`full_staging.postlinks`
+
+Command currently executing:
+
+```cmd
+psql -U postgres -d anatomy_of_a_decline -c "\copy full_staging.postlinks FROM 'data/processed/pg_import/postlinks_full.csv' WITH (FORMAT CSV, HEADER TRUE)"
+```
+
+Expected source record count from the original dataset inspection:
+
+**6,552,590 rows**
+
+This count must be confirmed by PostgreSQL's actual COPY output.
+
+Do not mark this import completed until the command returns successfully.
+
+# 9. Next Steps After the Current Import
+
+Continue in the following sequence.
+
+## Phase A — Complete full-data migration
+
+1. Wait for the PostLinks import to finish.
+2. Record the actual COPY row count.
+3. Verify all three full staging table counts.
+4. Check duplicate IDs, null IDs and invalid numeric fields.
+5. Validate dates and relationships.
+6. Measure PostgreSQL database size and available disk space.
+
+## Phase B — Construct full core tables
+
+1. Convert `full_staging.posts` into `full_core.posts`.
+2. Convert `full_staging.users` into `full_core.users`.
+3. Convert `full_staging.postlinks` into `full_core.postlinks`.
+4. Validate conversions before casting raw text fields.
+5. Establish primary keys.
+6. Create indexes after bulk loading.
+7. Run ANALYZE.
+8. Verify staging/core row-count and key consistency.
+
+## Phase C — Full-data analysis
+
+Reproduce all eight analytical modules using the full dataset:
+
+- M0: Data Quality and Audit
+- M1: Time Series
+- M2: Technology and Tags
+- M3: Contributor Analysis
+- M4: Answer Quality and Latency
+- M5: Duplicate Question Analysis
+- M6: SQL Performance Optimization
+- M7: SQL Testing and Validation
+
+Preserve the development SQL scripts and results. Create separate full-data analysis scripts and outputs.
+
+Do not overwrite the development results.
+
+## Phase D — Corrections and verification
+
+1. Correct M3 contribution concentration.
+2. Review M4 latency methodology and outliers.
+3. Validate full-data relationships without the sampling limitations.
+4. Compare PostgreSQL results with the original DuckDB findings where definitions match.
+5. Investigate any discrepancies.
+6. Benchmark full-data SQL queries.
+7. Record actual execution times and query plans.
+8. Verify analytical calculations and edge cases.
+
+## Phase E — Final project deliverables
+
+1. SQL-to-analysis mapping for the 127 original investigation steps.
+2. Executive summary.
+3. Data-quality and methodology report.
+4. Detailed analytical report.
+5. Charts and visualizations.
+6. ERD.
+7. SQL performance report.
+8. SQL testing and validation documentation.
+9. One-page PDF executive memo.
+10. Complete README.
+11. Reproducible SQL execution instructions.
+12. GitHub repository presentation.
+13. LinkedIn project post.
+
+# 10. Data Integrity and Reporting Rules
+
+The project must follow these rules:
+
+- Never fabricate missing SQL statements or numerical findings.
+- Do not present 125 recovered SQL statements as 127 recovered steps.
+- Keep original DuckDB work separate from new PostgreSQL work.
+- Preserve the 5% development dataset and its results.
+- Do not overwrite historical query outputs.
+- Clearly distinguish sample findings from full-data findings.
+- Disclose the dataset's coverage through April 1, 2024.
+- Treat deleted or unavailable records as a limitation.
+- Do not claim that ChatGPT caused the decline without evidence supporting causation.
+- Distinguish absolute counts from percentages and shares.
+- Use measured performance benchmarks rather than assumed improvements.
+
+# 11. Current Project Position
+
+| Area | Status |
+|---|---|
+| Original DuckDB investigation | Completed through documented Step 127 |
+| Historical SQL recovery | Completed: 125 statements |
+| Historical results export | Completed: 108 approved CSV outputs |
+| PostgreSQL setup | Completed |
+| 5% development migration | Completed |
+| PostgreSQL M0–M7 development analysis | Completed, corrections identified |
+| Full-data extraction | Completed |
+| Full Posts import | Completed |
+| Full Users import | Completed |
+| Full PostLinks import | In progress |
+| Full core tables | Pending |
+| Full-data M0–M7 analysis | Pending |
+| Final validation and benchmarking | Pending |
+| Documentation and reporting | Pending |
+| Charts and PDF memo | Pending |
+| GitHub and portfolio preparation | Pending |
+
+# 12. Continuation Instructions
+
+When continuing this project in a later conversation:
+
+1. Read this checkpoint before issuing commands.
+2. Follow the original project document's architecture and requirements.
+3. Resume from the PostLinks import.
+4. Ask for the command output if the current import has not been confirmed.
+5. Continue one CMD command at a time.
+6. Wait for the user's output before providing the next command.
+7. Do not repeat completed steps unnecessarily.
+8. Do not switch PostgreSQL to DuckDB as the primary database.
+9. Keep the process efficient and avoid unnecessary diagnostics.
+10. Update this progress record as actual work is completed.
+
+**Immediate next action:** Confirm the result of the running PostLinks import. Then proceed to full staging validation.
+
+
+D:\Data Analytics\Sql Practice\Anatomy of a Decline Project>psql -U postgres -d anatomy_of_a_decline -c "\copy full_staging.postlinks FROM 'data/processed/pg_import/postlinks_full.csv' WITH (FORMAT CSV, HEADER TRUE)"
+Password for user postgres:
+ERROR:  could not extend file "base/16474/16531": No space left on device
+HINT:  Check free disk space.
+CONTEXT:  COPY postlinks, line 6407001
+
+D:\Data Analytics\Sql Practice\Anatomy of a Decline Project>
+D:\Data Analytics\Sql Practice\Anatomy of a Decline Project>
+D:\Data Analytics\Sql Practice\Anatomy of a Decline Project>
+D:\Data Analytics\Sql Practice\Anatomy of a Decline Project>
+D:\Data Analytics\Sql Practice\Anatomy of a Decline Project>
+D:\Data Analytics\Sql Practice\Anatomy of a Decline Project>
+D:\Data Analytics\Sql Practice\Anatomy of a Decline Project>
+D:\Data Analytics\Sql Practice\Anatomy of a Decline Project>
+D:\Data Analytics\Sql Practice\Anatomy of a Decline Project>
+D:\Data Analytics\Sql Practice\Anatomy of a Decline Project>
+D:\Data Analytics\Sql Practice\Anatomy of a Decline Project>

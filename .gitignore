@@ -1,0 +1,25 @@
+# Raw datasets
+data/raw/
+data/processed/
+*.parquet
+*.csv
+
+# PostgreSQL files
+*.dump
+*.backup
+*.sql.gz
+
+# Generated temporary outputs
+outputs/
+
+# System and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Logs and temporary files
+*.log
+*.tmp
+# Allow final analytical CSV deliverables
+!annual_key_metrics.csv
+!m6_benchmark_comparison.csv
