@@ -10,7 +10,7 @@ data/processed/
 *.sql.gz
 
 # Generated temporary outputs
-outputs/
+outputs/*
 
 # System and editor files
 .DS_Store
@@ -23,3 +23,5 @@ Thumbs.db
 # Allow final analytical CSV deliverables
 !annual_key_metrics.csv
 !m6_benchmark_comparison.csv
+!outputs/full_data/
+Anatomy of a Decline.txt

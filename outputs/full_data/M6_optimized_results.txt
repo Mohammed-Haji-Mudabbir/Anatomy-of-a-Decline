@@ -1,0 +1,113 @@
+                                                                                       QUERY PLAN                                                                                       
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=55259.59..55259.60 rows=1 width=8) (actual time=404.371..409.860 rows=1 loops=1)
+   Buffers: shared hit=295459 read=5469
+   ->  Gather  (cost=55259.37..55259.58 rows=2 width=8) (actual time=404.206..409.852 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=295459 read=5469
+         ->  Partial Aggregate  (cost=54259.37..54259.38 rows=1 width=8) (actual time=368.313..368.313 rows=1 loops=3)
+               Buffers: shared hit=295459 read=5469
+               ->  Parallel Index Only Scan using full_posts_creation_date_idx on posts  (cost=0.56..52100.26 rows=863644 width=0) (actual time=0.678..328.204 rows=667390 loops=3)
+                     Index Cond: ((creation_date >= '2023-01-01 00:00:00+05:30'::timestamp with time zone) AND (creation_date < '2024-01-01 00:00:00+05:30'::timestamp with time zone))
+                     Heap Fetches: 0
+                     Buffers: shared hit=295459 read=5469
+ Planning:
+   Buffers: shared hit=129 read=7
+ Planning Time: 11.549 ms
+ Execution Time: 411.392 ms
+(16 rows)
+
+                                                                  QUERY PLAN                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=910811.41..910811.42 rows=1 width=8) (actual time=4657.333..4679.046 rows=1 loops=1)
+   Buffers: shared hit=931 read=696535
+   ->  Gather  (cost=910811.19..910811.40 rows=2 width=8) (actual time=4657.181..4679.039 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=931 read=696535
+         ->  Partial Aggregate  (cost=909811.19..909811.20 rows=1 width=8) (actual time=4621.941..4621.942 rows=1 loops=3)
+               Buffers: shared hit=931 read=696535
+               ->  Parallel Seq Scan on posts  (cost=0.00..893100.12 rows=6684427 width=0) (actual time=5.593..4300.257 rows=5351898 loops=3)
+                     Filter: (post_type_id = 1)
+                     Rows Removed by Filter: 7162093
+                     Buffers: shared hit=931 read=696535
+ Planning:
+   Buffers: shared hit=17
+ Planning Time: 0.478 ms
+ Execution Time: 4679.760 ms
+(16 rows)
+
+                                                                      QUERY PLAN                                                                       
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=1375.91..1375.92 rows=1 width=8) (actual time=11.541..11.541 rows=1 loops=1)
+   Buffers: shared hit=23 read=62
+   ->  Index Only Scan using full_posts_owner_user_idx on posts  (cost=0.44..1238.18 rows=55091 width=0) (actual time=0.752..7.648 rows=68841 loops=1)
+         Index Cond: (owner_user_id = 1144035)
+         Heap Fetches: 1
+         Buffers: shared hit=23 read=62
+ Planning:
+   Buffers: shared hit=8
+ Planning Time: 0.168 ms
+ Execution Time: 11.563 ms
+(10 rows)
+
+                                                                QUERY PLAN                                                                 
+-------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=8.54..8.55 rows=1 width=8) (actual time=0.349..0.350 rows=1 loops=1)
+   Buffers: shared read=3
+   ->  Index Only Scan using full_posts_parent_id_idx on posts  (cost=0.44..8.53 rows=5 width=0) (actual time=0.347..0.347 rows=0 loops=1)
+         Index Cond: (parent_id = 218384)
+         Heap Fetches: 0
+         Buffers: shared read=3
+ Planning:
+   Buffers: shared hit=5
+ Planning Time: 0.102 ms
+ Execution Time: 0.364 ms
+(10 rows)
+
+                                                                                  QUERY PLAN                                                                                   
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=1630201.62..1630201.67 rows=20 width=48) (actual time=21424.992..22039.783 rows=20 loops=1)
+   Buffers: shared hit=1146 read=951845, temp read=193446 written=196096
+   ->  Sort  (cost=1630201.62..1630203.97 rows=941 width=48) (actual time=21424.851..22039.639 rows=20 loops=1)
+         Sort Key: (count(*)) DESC
+         Sort Method: top-N heapsort  Memory: 27kB
+         Buffers: shared hit=1146 read=951845, temp read=193446 written=196096
+         ->  Finalize GroupAggregate  (cost=1629924.06..1630176.58 rows=941 width=48) (actual time=21371.584..22034.815 rows=26610 loops=1)
+               Group Key: u.reputation
+               Buffers: shared hit=1146 read=951845, temp read=193446 written=196096
+               ->  Gather Merge  (cost=1629924.06..1630143.64 rows=1882 width=48) (actual time=21339.755..21966.429 rows=48321 loops=1)
+                     Workers Planned: 2
+                     Workers Launched: 2
+                     Buffers: shared hit=1146 read=951845, temp read=193446 written=196096
+                     ->  Sort  (cost=1628924.04..1628926.39 rows=941 width=48) (actual time=21299.643..21304.032 rows=16107 loops=3)
+                           Sort Key: u.reputation
+                           Sort Method: quicksort  Memory: 1393kB
+                           Buffers: shared hit=1146 read=951845, temp read=193446 written=196096
+                           Worker 0:  Sort Method: quicksort  Memory: 1388kB
+                           Worker 1:  Sort Method: quicksort  Memory: 1392kB
+                           ->  Partial HashAggregate  (cost=1628865.80..1628877.56 rows=941 width=48) (actual time=21265.715..21276.061 rows=16107 loops=3)
+                                 Group Key: u.reputation
+                                 Batches: 1  Memory Usage: 6929kB
+                                 Buffers: shared hit=1130 read=951845, temp read=193446 written=196096
+                                 Worker 0:  Batches: 1  Memory Usage: 6929kB
+                                 Worker 1:  Batches: 1  Memory Usage: 6929kB
+                                 ->  Parallel Hash Join  (cost=512037.72..1561755.46 rows=8948045 width=16) (actual time=14277.572..18670.794 rows=7069924 loops=3)
+                                       Hash Cond: (p.owner_user_id = u.id)
+                                       Buffers: shared hit=1130 read=951845, temp read=193446 written=196096
+                                       ->  Parallel Seq Scan on posts p  (cost=0.00..893100.12 rows=8948045 width=16) (actual time=1.306..7778.836 rows=7145970 loops=3)
+                                             Filter: (post_type_id = 2)
+                                             Rows Removed by Filter: 5368020
+                                             Buffers: shared hit=1028 read=696438
+                                       ->  Parallel Hash  (cost=349187.32..349187.32 rows=9368432 width=16) (actual time=4355.824..4355.824 rows=7494745 loops=3)
+                                             Buckets: 262144  Batches: 256  Memory Usage: 6240kB
+                                             Buffers: shared hit=96 read=255407, temp written=100308
+                                             ->  Parallel Seq Scan on users u  (cost=0.00..349187.32 rows=9368432 width=16) (actual time=0.754..2592.141 rows=7494745 loops=3)
+                                                   Buffers: shared hit=96 read=255407
+ Planning:
+   Buffers: shared hit=95 read=5
+ Planning Time: 5.936 ms
+ Execution Time: 22041.888 ms
+(41 rows)
+

@@ -1,0 +1,125 @@
+                                                                                     QUERY PLAN                                                                                     
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=935080.78..935080.79 rows=1 width=8) (actual time=4616.543..4637.229 rows=1 loops=1)
+   Buffers: shared hit=3 read=697463
+   ->  Gather  (cost=935080.57..935080.78 rows=2 width=8) (actual time=4614.892..4637.220 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=3 read=697463
+         ->  Partial Aggregate  (cost=934080.57..934080.58 rows=1 width=8) (actual time=4578.605..4578.605 rows=1 loops=3)
+               Buffers: shared hit=3 read=697463
+               ->  Parallel Seq Scan on posts  (cost=0.00..932103.32 rows=790898 width=0) (actual time=4020.492..4537.242 rows=667390 loops=3)
+                     Filter: ((creation_date >= '2023-01-01 00:00:00+05:30'::timestamp with time zone) AND (creation_date < '2024-01-01 00:00:00+05:30'::timestamp with time zone))
+                     Rows Removed by Filter: 11846601
+                     Buffers: shared hit=3 read=697463
+ Planning:
+   Buffers: shared hit=83 read=6
+ Planning Time: 5.361 ms
+ Execution Time: 4638.023 ms
+(16 rows)
+
+                                                                  QUERY PLAN                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=910408.90..910408.91 rows=1 width=8) (actual time=5444.946..5458.920 rows=1 loops=1)
+   Buffers: shared hit=99 read=697367
+   ->  Gather  (cost=910408.68..910408.89 rows=2 width=8) (actual time=5444.797..5458.914 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=99 read=697367
+         ->  Partial Aggregate  (cost=909408.68..909408.69 rows=1 width=8) (actual time=5394.923..5394.924 rows=1 loops=3)
+               Buffers: shared hit=99 read=697367
+               ->  Parallel Seq Scan on posts  (cost=0.00..892997.10 rows=6564631 width=0) (actual time=3.674..5071.457 rows=5351898 loops=3)
+                     Filter: (post_type_id = 1)
+                     Rows Removed by Filter: 7162093
+                     Buffers: shared hit=99 read=697367
+ Planning:
+   Buffers: shared hit=17 read=1
+ Planning Time: 2.552 ms
+ Execution Time: 5458.954 ms
+(16 rows)
+
+                                                                QUERY PLAN                                                                
+------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=894075.53..894075.54 rows=1 width=8) (actual time=4940.465..4956.097 rows=1 loops=1)
+   Buffers: shared hit=195 read=697271
+   ->  Gather  (cost=894075.32..894075.53 rows=2 width=8) (actual time=4940.324..4956.091 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=195 read=697271
+         ->  Partial Aggregate  (cost=893075.32..893075.33 rows=1 width=8) (actual time=4895.168..4895.169 rows=1 loops=3)
+               Buffers: shared hit=195 read=697271
+               ->  Parallel Seq Scan on posts  (cost=0.00..892997.10 rows=31285 width=0) (actual time=2.403..4891.550 rows=22947 loops=3)
+                     Filter: (owner_user_id = 1144035)
+                     Rows Removed by Filter: 12491044
+                     Buffers: shared hit=195 read=697271
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.119 ms
+ Execution Time: 4956.134 ms
+(16 rows)
+
+                                                             QUERY PLAN                                                              
+-------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=893997.32..893997.33 rows=1 width=8) (actual time=5201.940..5214.963 rows=1 loops=1)
+   Buffers: shared hit=291 read=697175
+   ->  Gather  (cost=893997.11..893997.32 rows=2 width=8) (actual time=5201.786..5214.956 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=291 read=697175
+         ->  Partial Aggregate  (cost=892997.11..892997.12 rows=1 width=8) (actual time=5153.937..5153.938 rows=1 loops=3)
+               Buffers: shared hit=291 read=697175
+               ->  Parallel Seq Scan on posts  (cost=0.00..892997.10 rows=2 width=0) (actual time=5153.930..5153.930 rows=0 loops=3)
+                     Filter: (parent_id = 218384)
+                     Rows Removed by Filter: 12513991
+                     Buffers: shared hit=291 read=697175
+ Planning:
+   Buffers: shared hit=2 read=1
+ Planning Time: 0.366 ms
+ Execution Time: 5214.998 ms
+(16 rows)
+
+                                                                                  QUERY PLAN                                                                                   
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=1632256.50..1632256.55 rows=20 width=48) (actual time=20919.264..21531.976 rows=20 loops=1)
+   Buffers: shared hit=409 read=952582, temp read=193414 written=195788
+   ->  Sort  (cost=1632256.50..1632258.85 rows=941 width=48) (actual time=20919.141..21531.850 rows=20 loops=1)
+         Sort Key: (count(*)) DESC
+         Sort Method: top-N heapsort  Memory: 27kB
+         Buffers: shared hit=409 read=952582, temp read=193414 written=195788
+         ->  Finalize GroupAggregate  (cost=1631978.94..1632231.46 rows=941 width=48) (actual time=20867.859..21526.862 rows=26610 loops=1)
+               Group Key: u.reputation
+               Buffers: shared hit=409 read=952582, temp read=193414 written=195788
+               ->  Gather Merge  (cost=1631978.94..1632198.53 rows=1882 width=48) (actual time=20867.028..21490.125 rows=48230 loops=1)
+                     Workers Planned: 2
+                     Workers Launched: 2
+                     Buffers: shared hit=409 read=952582, temp read=193414 written=195788
+                     ->  Sort  (cost=1630978.92..1630981.27 rows=941 width=48) (actual time=20774.813..20776.563 rows=16077 loops=3)
+                           Sort Key: u.reputation
+                           Sort Method: quicksort  Memory: 1393kB
+                           Buffers: shared hit=409 read=952582, temp read=193414 written=195788
+                           Worker 0:  Sort Method: quicksort  Memory: 1390kB
+                           Worker 1:  Sort Method: quicksort  Memory: 1385kB
+                           ->  Partial HashAggregate  (cost=1630920.68..1630932.44 rows=941 width=48) (actual time=20761.605..20769.579 rows=16077 loops=3)
+                                 Group Key: u.reputation
+                                 Batches: 1  Memory Usage: 6929kB
+                                 Buffers: shared hit=393 read=952582, temp read=193414 written=195788
+                                 Worker 0:  Batches: 1  Memory Usage: 6929kB
+                                 Worker 1:  Batches: 1  Memory Usage: 6673kB
+                                 ->  Parallel Hash Join  (cost=512037.72..1562997.08 rows=9056480 width=16) (actual time=13771.640..18188.261 rows=7069924 loops=3)
+                                       Hash Cond: (p.owner_user_id = u.id)
+                                       Buffers: shared hit=393 read=952582, temp read=193414 written=195788
+                                       ->  Parallel Seq Scan on posts p  (cost=0.00..892997.10 rows=9056480 width=16) (actual time=24.287..7339.834 rows=7145970 loops=3)
+                                             Filter: (post_type_id = 2)
+                                             Rows Removed by Filter: 5368020
+                                             Buffers: shared hit=387 read=697079
+                                       ->  Parallel Hash  (cost=349187.32..349187.32 rows=9368432 width=16) (actual time=4309.828..4309.829 rows=7494745 loops=3)
+                                             Buckets: 262144  Batches: 256  Memory Usage: 6240kB
+                                             Buffers: shared read=255503, temp written=100000
+                                             ->  Parallel Seq Scan on users u  (cost=0.00..349187.32 rows=9368432 width=16) (actual time=1.509..2570.498 rows=7494745 loops=3)
+                                                   Buffers: shared read=255503
+ Planning:
+   Buffers: shared hit=70 read=11
+ Planning Time: 8.995 ms
+ Execution Time: 21534.266 ms
+(41 rows)
+

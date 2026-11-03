@@ -1,0 +1,44 @@
+          test           | failures 
+-------------------------+----------
+ PostLinks duplicate IDs |        0
+ Users duplicate IDs     |        0
+ Posts duplicate IDs     |        0
+(3 rows)
+
+ invalid_post_types 
+--------------------
+                  0
+(1 row)
+
+ null_scores | negative_answer_counts 
+-------------+------------------------
+           0 |                      0
+(1 row)
+
+ answers_without_parent 
+------------------------
+                      0
+(1 row)
+
+ accepted_answers_not_found_in_sample 
+--------------------------------------
+                              8797979
+(1 row)
+
+ posts_outside_project_period 
+------------------------------
+                            0
+(1 row)
+
+  dataset  | staging_rows | core_rows 
+-----------+--------------+-----------
+ Posts     |     37541972 |  37541972
+ Users     |     22484235 |  22484235
+ PostLinks |      6552590 |   6552590
+(3 rows)
+
+ answers_with_missing_parent_in_sample 
+---------------------------------------
+                               1460874
+(1 row)
+
